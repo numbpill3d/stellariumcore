@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STELLARUM.ARCHIVE — the starry stacks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   ROOT PALETTE — stellar ink & candlelight
+   ═══════════════════════════════════════════ */
+:root {
+  --bg:          #07090f;
+  --bg-panel:    #0d1120;
+  --bg-deep:     #040609;
+  --accent:      #c8a96e;
+  --accent-dim:  rgba(200,169,110,0.35);
+  --accent-2:    #7a6aaa;
+  --accent-2dim: rgba(122,106,170,0.3);
+  --text:        #e8e0cc;
+  --text-muted:  #8a7e6a;
+  --border:      #231d38;
+  --border-warm: #3a3020;
+  --gold-glow:   rgba(200,169,110,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.85;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════
+   THREE.JS BACKGROUND — stellar proper motion
+   ═══════════════════════════════════════════ */
+#cosmos-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Warm library vignette layered over cosmos */
+.library-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(30,18,8,0.75) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 50% at 15% 50%, rgba(20,12,5,0.5) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 85% 50%, rgba(20,12,5,0.5) 0%, transparent 60%);
+}
+
+/* ═══════════════════════════════════════════
+   CRT SCANLINE OVERLAY
+   ═══════════════════════════════════════════ */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.06) 2px,
+    rgba(0,0,0,0.06) 4px
+  );
+  animation: crt-flicker 8s infinite;
+}
+.crt-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45) 100%);
+}
+@keyframes crt-flicker {
+  0%,96%,100% { opacity: 1; }
+  97% { opacity: 0.97; }
+  98% { opacity: 1; }
+  99% { opacity: 0.98; }
+}
+
+/* ═══════════════════════════════════════════
+   PAGE WRAPPER
+   ═══════════════════════════════════════════ */
+.page-wrapper {
+  position: relative;
+  z-index: 10;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+/* ═══════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════ */
+header {
+  padding: 28px 0 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.header-inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+
+.site-title {
+  font-family: 'Cinzel', serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.28em;
+  text-shadow: 0 0 22px rgba(200,169,110,0.25);
+  text-decoration: none;
+}
+
+.site-tagline {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.header-status {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-align: right;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-right: 5px;
+  animation: pulse-dot 3s ease-in-out infinite;
+  box-shadow: 0 0 5px var(--accent);
+}
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+nav {
+  display: flex;
+  gap: 0;
+  margin-top: 0;
+}
+nav a {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 9px 16px 10px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  transition: color 100ms, background 100ms, border-color 100ms;
+  position: relative;
+  top: 1px;
+}
+nav a:hover {
+  color: var(--accent);
+  border-color: var(--border);
+  background: var(--bg-panel);
+}
+nav a.active {
+  color: var(--accent);
+  border-color: var(--border);
+  background: var(--bg-panel);
+  border-bottom-color: var(--bg-panel);
+}
+.glitch-char { color: var(--accent-2); opacity: 0.8; font-size: 10px; }
+
+/* ═══════════════════════════════════════════
+   CONTENT ROW — sidebar + main
+   ═══════════════════════════════════════════ */
+.content-row {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+   ═══════════════════════════════════════════ */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.widget {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+}
+
+.widget-titlebar {
+  background: var(--accent);
+  padding: 4px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.widget-titlebar span {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  font-weight: bold;
+  color: var(--bg-deep);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.widget-titlebar .wt-ctrl {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--bg-deep);
+  opacity: 0.6;
+}
+
+.widget-body {
+  padding: 12px;
+}
+
+/* Profile card */
+.profile-avatar-wrap {
+  text-align: center;
+  margin-bottom: 10px;
+}
+.avatar-frame {
+  display: inline-block;
+  width: 88px;
+  height: 88px;
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  position: relative;
+  overflow: hidden;
+}
+.avatar-frame canvas {
+  width: 88px;
+  height: 88px;
+}
+.profile-handle {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  text-align: center;
+  margin-bottom: 3px;
+}
+.profile-status {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 10px;
+  font-style: italic;
+}
+.profile-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.stat-block {
+  border: 1px solid var(--border);
+  padding: 6px;
+  text-align: center;
+  background: var(--bg-deep);
+}
+.stat-num {
+  font-family: 'Courier Prime', monospace;
+  font-size: 14px;
+  color: var(--accent);
+  display: block;
+}
+.stat-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Now Reading widget */
+.reading-entry {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.reading-entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.book-spine {
+  width: 8px;
+  min-width: 8px;
+  height: 52px;
+  background: var(--accent-2);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.book-spine.spine-2 { background: var(--accent); }
+.book-spine.spine-3 { background: #5a8a7a; }
+.book-info { font-family: 'Courier Prime', monospace; }
+.book-title {
+  font-size: 10px;
+  color: var(--text);
+  line-height: 1.4;
+  display: block;
+}
+.book-author {
+  font-size: 9px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.book-progress {
+  width: 100%;
+  height: 3px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  margin-top: 5px;
+  overflow: hidden;
+}
+.book-progress-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+/* Celestial clock widget */
+.celestial-clock {
+  text-align: center;
+  font-family: 'Courier Prime', monospace;
+}
+.clock-time {
+  font-size: 22px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 10px var(--accent-dim);
+}
+.clock-date {
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  margin-top: 3px;
+}
+.moon-phase {
+  font-size: 28px;
+  margin: 6px 0 2px;
+  opacity: 0.85;
+  display: block;
+}
+.moon-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+/* Visitor counter */
+.visitor-counter {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+.digit-cell {
+  width: 20px;
+  height: 26px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier Prime', monospace;
+  font-size: 14px;
+  color: var(--accent);
+  box-shadow: inset 0 0 8px rgba(0,0,0,0.6);
+}
+.counter-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 5px;
+  letter-spacing: 0.12em;
+}
+
+/* Web badges */
+.badge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.badge {
+  width: 88px;
+  height: 31px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier Prime', monospace;
+  font-size: 8px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  cursor: default;
+  transition: border-color 100ms, color 100ms;
+  text-align: center;
+  padding: 2px;
+  line-height: 1.2;
+}
+.badge:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.badge.b-accent { border-color: var(--accent-dim); color: var(--accent); }
+.badge.b-violet { border-color: var(--accent-2dim); color: var(--accent-2); }
+
+/* ═══════════════════════════════════════════
+   MAIN CONTENT — tabs
+   ═══════════════════════════════════════════ */
+.main-content { min-width: 0; }
+
+.tabs-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: -1px;
+}
+.tab-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 100ms, color 100ms;
+  text-transform: uppercase;
+  position: relative;
+  top: 0;
+}
+.tab-btn:hover { color: var(--text); background: var(--bg-panel); }
+.tab-btn.active {
+  color: var(--accent);
+  background: var(--bg-panel);
+  border-color: var(--border);
+  border-bottom-color: var(--bg-panel);
+  z-index: 1;
+}
+
+.tab-content {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 24px;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+  min-height: 420px;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ─── Three.js divider ─── */
+.three-divider {
+  width: 100%;
+  height: 70px;
+  margin: 22px 0;
+  display: block;
+}
+
+/* ─── ABOUT tab ─── */
+.about-header {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  color: var(--accent);
+  letter-spacing: 0.25em;
+  margin-bottom: 6px;
+}
+.about-sub {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--accent-2);
+  letter-spacing: 0.15em;
+  margin-bottom: 20px;
+}
+.about-body {
+  font-size: 14px;
+  line-height: 1.95;
+  color: var(--text);
+  max-width: 580px;
+}
+.about-body p { margin-bottom: 14px; }
+.about-body em { color: var(--accent); font-style: italic; }
+
+.about-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 22px 0;
+  position: relative;
+}
+.about-divider::after {
+  content: '✦ · · · ✦';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  background: var(--bg-panel);
+  padding: 0 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+}
+
+.interests-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+.interest-block {
+  border: 1px solid var(--border);
+  padding: 12px;
+  background: var(--bg-deep);
+}
+.interest-title {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.interest-list {
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+.interest-list li::before { content: '◈  '; color: var(--accent-2); font-size: 10px; }
+
+/* ─── ARCHIVES tab (blog) ─── */
+.scrollbox {
+  max-height: 360px;
+  overflow-y: scroll;
+  padding-right: 6px;
+}
+.scrollbox::-webkit-scrollbar { width: 6px; }
+.scrollbox::-webkit-scrollbar-track { background: var(--bg-deep); }
+.scrollbox::-webkit-scrollbar-thumb {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+}
+.scrollbox::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+.entry-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.entry-row:last-child { border-bottom: none; }
+.entry-date {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--accent-2);
+  letter-spacing: 0.05em;
+  padding-top: 2px;
+}
+.entry-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 100ms;
+  line-height: 1.4;
+  display: block;
+  margin-bottom: 4px;
+}
+.entry-title:hover { color: var(--accent); }
+.entry-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.tag {
+  font-family: 'Courier Prime', monospace;
+  font-size: 8px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+.tag:hover { border-color: var(--accent-dim); color: var(--accent); }
+
+/* ─── GALLERY tab ─── */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.gallery-cell {
+  aspect-ratio: 1/1;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.gallery-cell canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gallery-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 10px;
+  background: linear-gradient(transparent, rgba(4,6,9,0.9));
+  transform: translateY(100%);
+  transition: transform 150ms;
+}
+.gallery-cell:hover .gallery-overlay { transform: translateY(0); }
+.gallery-caption {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px;
+  color: var(--text);
+  display: block;
+}
+.gallery-meta {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+/* ─── CORRESPONDENCE tab ─── */
+.form-field {
+  margin-bottom: 14px;
+}
+.form-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 5px;
+}
+.form-input, .form-textarea {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 100ms;
+}
+.form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { height: 120px; resize: vertical; }
+.form-btn {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  padding: 10px 24px;
+  cursor: pointer;
+  transition: background 100ms, color 100ms;
+}
+.form-btn:hover {
+  background: var(--accent);
+  color: var(--bg-deep);
+}
+.correspondence-note {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════ */
+footer {
+  position: relative;
+  z-index: 10;
+  border-top: 1px solid var(--border);
+  margin-top: 28px;
+  padding: 14px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.footer-left {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+.footer-right {
+  display: flex;
+  gap: 16px;
+}
+.footer-right a {
+  font-family: 'Courier Prime', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  transition: color 100ms;
+}
+.footer-right a:hover { color: var(--accent); }
+
+/* ═══════════════════════════════════════════
+   MARQUEE / ANNOUNCEMENT
+   ═══════════════════════════════════════════ */
+.announcement-bar {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  margin-bottom: 20px;
+  overflow: hidden;
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+.marquee-inner {
+  font-family: 'Courier Prime', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  animation: marquee-scroll 28s linear infinite;
+  letter-spacing: 0.1em;
+}
+@keyframes marquee-scroll {
+  from { transform: translateX(100vw); }
+  to { transform: translateX(-100%); }
+}
+</style>
+</head>
+<body>
+
+<!-- THREE.JS STARFIELD -->
+<canvas id="cosmos-bg"></canvas>
+<div class="library-vignette"></div>
+<div class="crt-overlay"></div>
+
+<div class="page-wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div>
+        <a href="#home" class="site-title">STELLARUM.ARCHIVE</a>
+        <div class="site-tagline">✦ &nbsp; where the stars keep their books &nbsp; ✦</div>
+      </div>
+      <div class="header-status">
+        <span class="status-dot"></span>
+        <span id="header-datetime">CALCULATING COORDINATES...</span>
+      </div>
+    </div>
+    <nav>
+      <a href="#about" class="active" onclick="switchTab('about',this)">ab<span class="glitch-char">_</span>out</a>
+      <a href="#archives" onclick="switchTab('archives',this)">ar<span class="glitch-char">:</span>chives</a>
+      <a href="#gallery" onclick="switchTab('gallery',this)">gall<span class="glitch-char">+</span>ery</a>
+      <a href="#correspondence" onclick="switchTab('correspondence',this)">cor<span class="glitch-char">_</span>res</a>
+    </nav>
+  </header>
+
+  <!-- ANNOUNCEMENT BAR -->
+  <div class="announcement-bar">
+    <div class="marquee-inner">
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      ✦ &nbsp; currently reading: Borges, Labyrinths &nbsp; ◈ &nbsp;
+      last catalogued: 2026.03.08 &nbsp; ◈ &nbsp;
+      the library at night holds more stars than the sky &nbsp; ◈ &nbsp;
+      new entry: ON CARTOGRAPHY AND DARK MATTER &nbsp; ◈ &nbsp;
+      visitors from 14 quadrants &nbsp; ✦ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    </div>
+  </div>
+
+  <!-- CONTENT ROW -->
+  <div class="content-row">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- Profile -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>ARCHIVIST</span>
+          <span class="wt-ctrl">× □ −</span>
+        </div>
+        <div class="widget-body">
+          <div class="profile-avatar-wrap">
+            <div class="avatar-frame">
+              <canvas id="avatar-canvas" width="88" height="88"></canvas>
+            </div>
+          </div>
+          <div class="profile-handle">STELLARUM</div>
+          <div class="profile-status">◈ cataloguing the void</div>
+          <div class="profile-stats">
+            <div class="stat-block">
+              <span class="stat-num">0847</span>
+              <span class="stat-label">entries</span>
+            </div>
+            <div class="stat-block">
+              <span class="stat-num">∞</span>
+              <span class="stat-label">volumes</span>
+            </div>
+            <div class="stat-block">
+              <span class="stat-num">14</span>
+              <span class="stat-label">quadrants</span>
+            </div>
+            <div class="stat-block">
+              <span class="stat-num">III</span>
+              <span class="stat-label">dark moons</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Now Reading -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>CURRENT STACKS</span>
+          <span class="wt-ctrl">× □ −</span>
+        </div>
+        <div class="widget-body">
+          <div class="reading-entry">
+            <div class="book-spine spine-1"></div>
+            <div class="book-info">
+              <span class="book-title">Labyrinths</span>
+              <span class="book-author">J.L. Borges</span>
+              <div class="book-progress"><div class="book-progress-fill" style="width:73%"></div></div>
+            </div>
+          </div>
+          <div class="reading-entry">
+            <div class="book-spine spine-2"></div>
+            <div class="book-info">
+              <span class="book-title">The Passion According to G.H.</span>
+              <span class="book-author">C. Lispector</span>
+              <div class="book-progress"><div class="book-progress-fill" style="width:28%"></div></div>
+            </div>
+          </div>
+          <div class="reading-entry">
+            <div class="book-spine spine-3"></div>
+            <div class="book-info">
+              <span class="book-title">Cosmicomics</span>
+              <span class="book-author">I. Calvino</span>
+              <div class="book-progress"><div class="book-progress-fill" style="width:91%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Celestial Clock -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>STELLAR TIME</span>
+          <span class="wt-ctrl">× □ −</span>
+        </div>
+        <div class="widget-body celestial-clock">
+          <div class="clock-time" id="live-clock">00:00:00</div>
+          <div class="clock-date" id="live-date">LOADING...</div>
+          <span class="moon-phase" id="moon-phase-glyph">◑</span>
+          <div class="moon-label" id="moon-phase-label">WAXING GIBBOUS</div>
+        </div>
+      </div>
+
+      <!-- Visitor Counter -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>VISITORS</span>
+          <span class="wt-ctrl">× □ −</span>
+        </div>
+        <div class="widget-body">
+          <div class="visitor-counter">
+            <div class="digit-cell">0</div>
+            <div class="digit-cell">0</div>
+            <div class="digit-cell">4</div>
+            <div class="digit-cell">2</div>
+            <div class="digit-cell">8</div>
+            <div class="digit-cell">1</div>
+          </div>
+          <div class="counter-label">souls who found the library</div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="widget">
+        <div class="widget-titlebar">
+          <span>CATALOGUE MARKS</span>
+          <span class="wt-ctrl">× □ −</span>
+        </div>
+        <div class="widget-body">
+          <div class="badge-grid">
+            <div class="badge b-accent">MADE WITH<br>STARLIGHT</div>
+            <div class="badge b-violet">NEOCITIES<br>RESIDENT</div>
+            <div class="badge">BOOKS OVER<br>ALGORITHMS</div>
+            <div class="badge b-accent">NO<br>JAVASCRIPT<br>TRACKERS</div>
+            <div class="badge b-violet">BORGES<br>APPROVED</div>
+            <div class="badge">88×31<br>FOREVER</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="home">
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" onclick="switchTab('about',this)" id="btn-about">ab_out</button>
+        <button class="tab-btn" onclick="switchTab('archives',this)" id="btn-archives">ar:chives</button>
+        <button class="tab-btn" onclick="switchTab('gallery',this)" id="btn-gallery">gall+ery</button>
+        <button class="tab-btn" onclick="switchTab('correspondence',this)" id="btn-correspondence">cor_res</button>
+      </div>
+
+      <div class="tab-content">
+
+        <!-- ABOUT -->
+        <div class="tab-panel active" id="tab-about">
+          <div class="about-header">ARCHIVIST OF THE VOID</div>
+          <div class="about-sub">◈ &nbsp; CATALOGUED SINCE 2021.11.03 &nbsp; ◈ &nbsp; SECTOR VII &nbsp; ◈</div>
+          <div class="about-body">
+            <p>
+              The library exists between coordinates. It was built at the intersection of
+              a dead star's light and the margin notes of three hundred borrowed books — not because
+              anyone asked it to be, but because <em>some things simply become</em>.
+            </p>
+            <p>
+              Here you will find: writings too long for sleep, observations of phenomena with no
+              proper names yet, diagrams of rooms that cannot exist in three dimensions, and
+              a running record of everything I have loved with the particular ferocity that
+              only happens at 2 a.m. with cold tea.
+            </p>
+            <p>
+              The stacks go deeper than the floor plan suggests. That is not a warning —
+              it is an invitation.
+            </p>
+          </div>
+
+          <hr class="about-divider">
+
+          <canvas class="three-divider" id="divider-canvas-1"></canvas>
+
+          <div class="interests-grid">
+            <div class="interest-block">
+              <div class="interest-title">// literary obsessions</div>
+              <ul class="interest-list">
+                <li>Magical realism</li>
+                <li>Unreliable narrators</li>
+                <li>Marginalia studies</li>
+                <li>The uncanny in prose</li>
+              </ul>
+            </div>
+            <div class="interest-block">
+              <div class="interest-title">// celestial catalogue</div>
+              <ul class="interest-list">
+                <li>Variable stars</li>
+                <li>Dark matter cosmology</li>
+                <li>Historical astronomy</li>
+                <li>Nebula cartography</li>
+              </ul>
+            </div>
+            <div class="interest-block">
+              <div class="interest-title">// current projects</div>
+              <ul class="interest-list">
+                <li>Archive indexing</li>
+                <li>Constellation essay series</li>
+                <li>The Lacunae Collection</li>
+                <li>Ink & orbit journal</li>
+              </ul>
+            </div>
+            <div class="interest-block">
+              <div class="interest-title">// field conditions</div>
+              <ul class="interest-list">
+                <li>Night shift preferred</li>
+                <li>Cold coffee tolerance: high</li>
+                <li>Ambient noise: rain only</li>
+                <li>Cross-referencing: always</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ARCHIVES -->
+        <div class="tab-panel" id="tab-archives">
+          <div class="about-header">THE ARCHIVES</div>
+          <div class="about-sub">◈ &nbsp; ENTRIES IN REVERSE STELLAR ORDER &nbsp; ◈</div>
+          <div class="scrollbox" style="margin-top:16px;">
+            <div class="entry-row">
+              <div class="entry-date">2026.03.08</div>
+              <div>
+                <a href="#tab-archives" class="entry-title">On Cartography and Dark Matter: What Maps Cannot Hold</a>
+                <div class="entry-tags">
+                  <span class="tag">cosmology</span>
+                  <span class="tag">essay</span>
+                  <span class="tag">cartography</span>
+                </div>
+              </div>
+            </div>
+            <div class="entry-row">
+              <div class="entry-date">2026.02.19</div>
+              <div>
+                <a href="#tab-archives" class="entry-title">Labyrinths Revisited: Borges as Astronomer</a>
+                <div class="entry-tags">
+                  <span class="tag">borges</span>
+                  <span class="tag">analysis</span>
+                  <span class="tag">literary</span>
+                </div>
+              </div>
+            </div>
+            <div class="entry-row">
+              <div class="entry-date">2026.02.04</div>
+              <div>
+                <a href="#tab-archives" class="entry-title">The Library of Babel as a Cosmological Model</a>
+                <div class="entry-tags">
+                  <span class="tag">theory</span>
+                  <span class="tag">space</span>
+                  <span class="tag">infinite</span>
+                </div>
+              </div>
+            </div>
+            <div class="entry-row">
+              <div class="entry-date">2026.01.28</div>
+              <div>
+                <a href="#tab-archives" class="entry-title">Marginalia as Correspondence Across Time</a>
+                <div class="entry-tags">
+                  <span class="tag">books</span>
+                  <span class="tag">history</span>
+                  <span class="tag">annotation</span>
+                </div>
+              </div>
+            </div>
+            <div class="entry-row">
+              <div class="entry-date">2026.01.11</div>
+              <div>
+                <a href="#tab-archives" class="entry-title">Variable Stars and Unreliable Narration</a>
+                <div class="entry-tags">
+                  <span class="tag">stars</span>
+                  <span class="tag">craft</span>
+                  <span class="tag">narrative</span>
+                </div>
+              </div>
+            </div>
+            <div class="entry-row">
+              <div class="entry-date">2025.12.30</div>
+              <div>
+                <a href="#tab-archives" class="entry-title">Calvino's Cosmicomics: A Re-reading at Perihelion</a>
+                <div class="entry-tags">
+                  <span class="tag">calvino</span>
+                  <span class="tag">review</span>
+                  <span class="tag">cosmic</span>
+                </div>
+              </div>
+            </div>
+            <div class="entry-row">
+              <div class="entry-date">2025.12.14</div>
+              <div>
+                <a href="#tab-archives" class="entry-title">The Uncanny in Astrophotography</a>
+                <div class="entry-tags">
+                  <span class="tag">photography</span>
+                  <span class="tag">uncanny</span>
+                  <span class="tag">aesthetic</span>
+                </div>
+              </div>
+            </div>
+            <div class="entry-row">
+              <div class="entry-date">2025.11.22</div>
+              <div>
+                <a href="#tab-archives" class="entry-title">On the Smell of Old Books and Dead Starlight</a>
+                <div class="entry-tags">
+                  <span class="tag">personal</span>
+                  <span class="tag">prose</span>
+                  <span class="tag">sensory</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GALLERY -->
+        <div class="tab-panel" id="tab-gallery">
+          <div class="about-header">THE VISUAL CATALOGUE</div>
+          <div class="about-sub">◈ &nbsp; OBSERVATIONS AND RENDERINGS &nbsp; ◈</div>
+          <div class="gallery-grid" style="margin-top:16px;">
+            <!-- Gallery cells with generative canvas art -->
+            <div class="gallery-cell">
+              <canvas class="gallery-canvas" data-theme="nebula" width="200" height="200"></canvas>
+              <div class="gallery-overlay">
+                <span class="gallery-caption">Lacuna Nebula Study I</span>
+                <span class="gallery-meta">2026.02 · digital</span>
+              </div>
+            </div>
+            <div class="gallery-cell">
+              <canvas class="gallery-canvas" data-theme="library" width="200" height="200"></canvas>
+              <div class="gallery-overlay">
+                <span class="gallery-caption">Stacks at 3AM</span>
+                <span class="gallery-meta">2026.01 · digital</span>
+              </div>
+            </div>
+            <div class="gallery-cell">
+              <canvas class="gallery-canvas" data-theme="constellation" width="200" height="200"></canvas>
+              <div class="gallery-overlay">
+                <span class="gallery-caption">Constellation VII</span>
+                <span class="gallery-meta">2025.12 · ink + code</span>
+              </div>
+            </div>
+            <div class="gallery-cell">
+              <canvas class="gallery-canvas" data-theme="orbit" width="200" height="200"></canvas>
+              <div class="gallery-overlay">
+                <span class="gallery-caption">Orbital Marginalia</span>
+                <span class="gallery-meta">2025.12 · generative</span>
+              </div>
+            </div>
+            <div class="gallery-cell">
+              <canvas class="gallery-canvas" data-theme="script" width="200" height="200"></canvas>
+              <div class="gallery-overlay">
+                <span class="gallery-caption">The Lacunae Series</span>
+                <span class="gallery-meta">2025.11 · mixed</span>
+              </div>
+            </div>
+            <div class="gallery-cell">
+              <canvas class="gallery-canvas" data-theme="void" width="200" height="200"></canvas>
+              <div class="gallery-overlay">
+                <span class="gallery-caption">Void Cartography IV</span>
+                <span class="gallery-meta">2025.10 · digital</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CORRESPONDENCE -->
+        <div class="tab-panel" id="tab-correspondence">
+          <div class="about-header">CORRESPONDENCE</div>
+          <div class="about-sub">◈ &nbsp; MESSAGES TRAVEL AT 1 LY/YR &nbsp; ◈</div>
+          <p class="correspondence-note" style="margin-top:16px;">
+            Letters are answered in the order they are received, in the time they require.
+            The library does not rush correspondence. Please include your coordinates
+            if you would like a response to find you.
+          </p>
+          <div>
+            <div class="form-field">
+              <label class="form-label">designation</label>
+              <input type="text" class="form-input" placeholder="your name or handle">
+            </div>
+            <div class="form-field">
+              <label class="form-label">transmission address</label>
+              <input type="email" class="form-input" placeholder="your@address.somewhere">
+            </div>
+            <div class="form-field">
+              <label class="form-label">subject</label>
+              <input type="text" class="form-input" placeholder="the matter at hand">
+            </div>
+            <div class="form-field">
+              <label class="form-label">message body</label>
+              <textarea class="form-textarea" placeholder="write freely — the library is patient"></textarea>
+            </div>
+            <button class="form-btn">TRANSMIT &nbsp; ✦</button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      STELLARUM.ARCHIVE &nbsp; ◈ &nbsp; EST. 2021 &nbsp; ◈ &nbsp; NEOCITIES SECTOR VII &nbsp; ◈ &nbsp; NO TRACKING, NO ALGORITHMS
+    </div>
+    <div class="footer-right">
+      <a href="#home">top</a>
+      <a href="https://neocities.org" target="_blank">neocities</a>
+      <a href="#tab-archives">archives</a>
+      <a href="#tab-correspondence">contact</a>
+    </div>
+  </footer>
+
+</div><!-- /page-wrapper -->
+
+<!-- THREE.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════
+   MAIN THREE.JS — STELLAR PROPER MOTION STARFIELD
+   Stars with individual velocity vectors + nebula fog planes
+   ═══════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('cosmos-bg');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07090f);
+
+  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+  camera.position.z = 1;
+
+  function resize() {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* --- Star field with proper motion --- */
+  const STAR_COUNT = 1800;
+  const positions  = new Float32Array(STAR_COUNT * 3);
+  const velocities = new Float32Array(STAR_COUNT * 3);
+  const sizes      = new Float32Array(STAR_COUNT);
+  const colors     = new Float32Array(STAR_COUNT * 3);
+
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const spread = 600;
+    positions[i*3]   = (Math.random() - 0.5) * spread;
+    positions[i*3+1] = (Math.random() - 0.5) * spread * 0.6;
+    positions[i*3+2] = -(Math.random() * 400 + 50);
+
+    // Individual velocity vectors — proper motion
+    const spd = 0.003 + Math.random() * 0.025;
+    const ang = Math.random() * Math.PI * 2;
+    velocities[i*3]   = Math.cos(ang) * spd;
+    velocities[i*3+1] = Math.sin(ang) * spd * 0.4;
+    velocities[i*3+2] = 0;
+
+    sizes[i] = 0.4 + Math.random() * 2.2;
+
+    // Color variety — warm white, cool blue, faint amber
+    const r_choice = Math.random();
+    if (r_choice < 0.15) {
+      // Amber stars
+      colors[i*3] = 0.95; colors[i*3+1] = 0.82; colors[i*3+2] = 0.45;
+    } else if (r_choice < 0.30) {
+      // Blue-white stars
+      colors[i*3] = 0.75; colors[i*3+1] = 0.82; colors[i*3+2] = 1.0;
+    } else if (r_choice < 0.40) {
+      // Violet hint
+      colors[i*3] = 0.80; colors[i*3+1] = 0.72; colors[i*3+2] = 1.0;
+    } else {
+      // White stars
+      const br = 0.7 + Math.random() * 0.3;
+      colors[i*3] = br; colors[i*3+1] = br * 0.97; colors[i*3+2] = br;
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('size',     new THREE.BufferAttribute(sizes, 1));
+
+  const starMat = new THREE.PointsMaterial({
+    size: 1.2,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.82,
+    sizeAttenuation: false,
+  });
+
+  const stars = new THREE.Points(geo, starMat);
+  scene.add(stars);
+
+  /* --- Nebula fog planes --- */
+  const fogColors = [
+    new THREE.Color(0x1a1230), // deep violet
+    new THREE.Color(0x0a1a18), // deep teal-black
+    new THREE.Color(0x1a0e08), // deep amber-black
+  ];
+
+  for (let f = 0; f < 3; f++) {
+    const fogGeo = new THREE.PlaneGeometry(900, 420);
+    const fogMat = new THREE.MeshBasicMaterial({
+      color: fogColors[f],
+      transparent: true,
+      opacity: 0.10 + f * 0.04,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const fogMesh = new THREE.Mesh(fogGeo, fogMat);
+    fogMesh.position.z = -80 - f * 60;
+    fogMesh.position.x = (f - 1) * 80;
+    fogMesh.position.y = (f % 2 === 0 ? 1 : -1) * 30;
+    fogMesh.userData.driftX = (Math.random() - 0.5) * 0.004;
+    fogMesh.userData.driftY = (Math.random() - 0.5) * 0.002;
+    scene.add(fogMesh);
+  }
+
+  /* --- Large constellation-scale points --- */
+  const CONST_COUNT = 12;
+  const constPositions = new Float32Array(CONST_COUNT * 3);
+  const constSizes     = new Float32Array(CONST_COUNT);
+  for (let c = 0; c < CONST_COUNT; c++) {
+    constPositions[c*3]   = (Math.random() - 0.5) * 500;
+    constPositions[c*3+1] = (Math.random() - 0.5) * 260;
+    constPositions[c*3+2] = -90 - Math.random() * 60;
+    constSizes[c] = 3.5 + Math.random() * 2;
+  }
+  const constGeo = new THREE.BufferGeometry();
+  constGeo.setAttribute('position', new THREE.BufferAttribute(constPositions, 3));
+  constGeo.setAttribute('size', new THREE.BufferAttribute(constSizes, 1));
+  const constMat = new THREE.PointsMaterial({
+    size: 3,
+    color: 0xc8a96e,
+    transparent: true,
+    opacity: 0.5,
+    sizeAttenuation: false,
+  });
+  scene.add(new THREE.Points(constGeo, constMat));
+
+  /* --- Animation loop --- */
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.0008;
+
+    // Apply proper motion to stars
+    const pos = geo.attributes.position.array;
+    const vel = velocities;
+    const halfW = 300, halfH = 180;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      pos[i*3]   += vel[i*3];
+      pos[i*3+1] += vel[i*3+1];
+      // Wrap at boundaries
+      if (pos[i*3]   >  halfW) pos[i*3]   = -halfW;
+      if (pos[i*3]   < -halfW) pos[i*3]   =  halfW;
+      if (pos[i*3+1] >  halfH) pos[i*3+1] = -halfH;
+      if (pos[i*3+1] < -halfH) pos[i*3+1] =  halfH;
+    }
+    geo.attributes.position.needsUpdate = true;
+
+    // Drift fog planes
+    scene.children.forEach(child => {
+      if (child.userData.driftX !== undefined) {
+        child.position.x += child.userData.driftX;
+        child.position.y += child.userData.driftY;
+        if (Math.abs(child.position.x) > 120) child.userData.driftX *= -1;
+        if (Math.abs(child.position.y) > 60)  child.userData.driftY *= -1;
+      }
+    });
+
+    // Gentle twinkling via opacity oscillation
+    starMat.opacity = 0.75 + Math.sin(t * 2.3) * 0.07;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+/* ═══════════════════════════════════════════════
+   AVATAR CANVAS — generative stellar portrait
+   ═══════════════════════════════════════════════ */
+(function() {
+  const c = document.getElementById('avatar-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = 88, H = 88;
+
+  ctx.fillStyle = '#040609';
+  ctx.fillRect(0, 0, W, H);
+
+  // Background stars
+  for (let i = 0; i < 120; i++) {
+    const x = Math.random() * W;
+    const y = Math.random() * H;
+    const r = Math.random() * 0.9;
+    const alpha = 0.3 + Math.random() * 0.7;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,180,140,${alpha})`;
+    ctx.fill();
+  }
+
+  // Central glow — like a candle or distant star
+  const grad = ctx.createRadialGradient(44, 42, 0, 44, 42, 28);
+  grad.addColorStop(0, 'rgba(200,169,110,0.45)');
+  grad.addColorStop(0.4, 'rgba(122,106,170,0.18)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Faint constellation lines
+  ctx.strokeStyle = 'rgba(200,169,110,0.18)';
+  ctx.lineWidth = 0.5;
+  const pts = [[20,15],[44,30],[60,18],[70,40],[44,30],[28,55],[44,30],[58,62]];
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+  ctx.stroke();
+
+  // Star dots on constellation
+  pts.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], 1.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(200,169,110,0.7)';
+    ctx.fill();
+  });
+})();
+
+/* ═══════════════════════════════════════════════
+   THREE.JS DIVIDER — oscilloscope stellar wave
+   ═══════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('divider-canvas-1');
+  if (!canvas) return;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  camera.position.z = 1;
+
+  function resizeDivider() {
+    const w = canvas.clientWidth || 600;
+    renderer.setSize(w, 70);
+  }
+  resizeDivider();
+
+  // Two layered sine waves — stellar signal
+  const SEGMENTS = 200;
+
+  function makeWave(color, phase, amp, freq, opacity) {
+    const geo = new THREE.BufferGeometry();
+    const positions = new Float32Array((SEGMENTS + 1) * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+    return { line: new THREE.Line(geo, mat), geo, phase, amp, freq };
+  }
+
+  const waves = [
+    makeWave(0xc8a96e, 0,      0.28, 2.8,  0.6),
+    makeWave(0x7a6aaa, 1.4,    0.14, 5.2,  0.35),
+    makeWave(0xc8a96e, 2.8,    0.07, 9.1,  0.2),
+  ];
+  waves.forEach(w => scene.add(w.line));
+
+  // Small star-dots along primary wave
+  const dotGeo = new THREE.BufferGeometry();
+  const dotPos = new Float32Array(12 * 3);
+  dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
+  const dotMat = new THREE.PointsMaterial({ color: 0xc8a96e, size: 4, sizeAttenuation: false, transparent: true, opacity: 0.7 });
+  scene.add(new THREE.Points(dotGeo, dotMat));
+
+  let dt = 0;
+  function animateDivider() {
+    requestAnimationFrame(animateDivider);
+    dt += 0.012;
+
+    waves.forEach(w => {
+      const pos = w.geo.attributes.position.array;
+      for (let i = 0; i <= SEGMENTS; i++) {
+        const x = (i / SEGMENTS) * 2 - 1;
+        const y = Math.sin(x * Math.PI * w.freq + dt * 1.2 + w.phase) * w.amp
+                + Math.sin(x * Math.PI * w.freq * 0.5 + dt * 0.7 + w.phase) * w.amp * 0.4;
+        pos[i*3]   = x;
+        pos[i*3+1] = y;
+        pos[i*3+2] = 0;
+      }
+      w.geo.attributes.position.needsUpdate = true;
+    });
+
+    // Update dot positions on primary wave
+    const dpos = dotGeo.attributes.position.array;
+    const primaryPos = waves[0].geo.attributes.position.array;
+    for (let d = 0; d < 12; d++) {
+      const idx = Math.floor((d / 11) * SEGMENTS) * 3;
+      dpos[d*3]   = primaryPos[idx];
+      dpos[d*3+1] = primaryPos[idx+1];
+      dpos[d*3+2] = 0;
+    }
+    dotGeo.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+  }
+  animateDivider();
+})();
+
+/* ═══════════════════════════════════════════════
+   GALLERY CANVAS ART — generative thumbnails
+   ═══════════════════════════════════════════════ */
+(function() {
+  const canvases = document.querySelectorAll('.gallery-canvas');
+  const themes = {
+    nebula: (ctx, W, H) => {
+      ctx.fillStyle = '#04060a';
+      ctx.fillRect(0, 0, W, H);
+      const colors = ['rgba(122,80,170,0.15)','rgba(80,120,170,0.12)','rgba(170,120,60,0.1)'];
+      colors.forEach((c, i) => {
+        const g = ctx.createRadialGradient(W*0.3+i*30, H*0.4+i*20, 0, W*0.5, H*0.5, 90+i*20);
+        g.addColorStop(0, c);
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,W,H);
+      });
+      for (let i=0;i<200;i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random()*W,Math.random()*H,Math.random()*0.8,0,Math.PI*2);
+        ctx.fillStyle=`rgba(200,180,140,${0.2+Math.random()*0.6})`;
+        ctx.fill();
+      }
+    },
+    library: (ctx, W, H) => {
+      ctx.fillStyle = '#090604';
+      ctx.fillRect(0,0,W,H);
+      // Bookshelf suggestion
+      const spineColors = ['#3a2060','#c8a96e','#5a8060','#8a4040','#6a6a8a','#a06030'];
+      for (let b=0;b<18;b++) {
+        const x = b * (W/18);
+        const h = 60 + Math.random() * 40;
+        ctx.fillStyle = spineColors[b % spineColors.length];
+        ctx.globalAlpha = 0.6;
+        ctx.fillRect(x+1, H - h, W/18 - 2, h);
+        ctx.globalAlpha = 1;
+      }
+      // Candlelight glow
+      const cg = ctx.createRadialGradient(W*0.6, H*0.3, 0, W*0.6, H*0.3, 60);
+      cg.addColorStop(0,'rgba(200,150,60,0.3)');
+      cg.addColorStop(1,'transparent');
+      ctx.fillStyle = cg;
+      ctx.fillRect(0,0,W,H);
+    },
+    constellation: (ctx, W, H) => {
+      ctx.fillStyle = '#06080e';
+      ctx.fillRect(0,0,W,H);
+      const nodes = Array.from({length:8},()=>({x:20+Math.random()*(W-40),y:20+Math.random()*(H-40)}));
+      ctx.strokeStyle = 'rgba(200,169,110,0.22)';
+      ctx.lineWidth = 0.8;
+      for(let i=0;i<nodes.length-1;i++){
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x,nodes[i].y);
+        ctx.lineTo(nodes[i+1].x,nodes[i+1].y);
+        ctx.stroke();
+      }
+      nodes.forEach(n => {
+        ctx.beginPath();
+        ctx.arc(n.x,n.y,2,0,Math.PI*2);
+        ctx.fillStyle='rgba(200,169,110,0.9)';
+        ctx.fill();
+      });
+      for (let i=0;i<80;i++){
+        ctx.beginPath();
+        ctx.arc(Math.random()*W,Math.random()*H,Math.random()*0.6,0,Math.PI*2);
+        ctx.fillStyle=`rgba(200,200,220,${0.2+Math.random()*0.4})`;
+        ctx.fill();
+      }
+    },
+    orbit: (ctx, W, H) => {
+      ctx.fillStyle = '#080810';
+      ctx.fillRect(0,0,W,H);
+      const cx = W/2, cy = H/2;
+      [50,30,15].forEach((r,i) => {
+        ctx.beginPath();
+        ctx.arc(cx,cy,r,0,Math.PI*2);
+        ctx.strokeStyle=`rgba(122,106,170,${0.12+i*0.05})`;
+        ctx.lineWidth=0.7;
+        ctx.stroke();
+      });
+      for(let i=0;i<6;i++){
+        const angle = (i/6)*Math.PI*2;
+        const r = 15+i*7;
+        const x = cx+Math.cos(angle)*r;
+        const y = cy+Math.sin(angle)*r;
+        ctx.beginPath();
+        ctx.arc(x,y,1.5,0,Math.PI*2);
+        ctx.fillStyle='rgba(200,169,110,0.8)';
+        ctx.fill();
+      }
+      for (let i=0;i<120;i++){
+        ctx.beginPath();
+        ctx.arc(Math.random()*W,Math.random()*H,Math.random()*0.5,0,Math.PI*2);
+        ctx.fillStyle=`rgba(180,180,200,${0.1+Math.random()*0.3})`;
+        ctx.fill();
+      }
+    },
+    script: (ctx, W, H) => {
+      ctx.fillStyle = '#0a0806';
+      ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle='rgba(200,169,110,0.08)';
+      ctx.lineWidth=0.7;
+      for(let y=12;y<H;y+=14){
+        ctx.beginPath();
+        ctx.moveTo(12,y);
+        ctx.lineTo(W-12,y);
+        ctx.stroke();
+      }
+      // faint text-like marks
+      ctx.fillStyle='rgba(200,160,80,0.15)';
+      for(let row=0;row<10;row++){
+        let x=14;
+        while(x<W-14){
+          const ww = 6+Math.random()*18;
+          ctx.fillRect(x,10+row*14,ww,2.5);
+          x += ww + 3+Math.random()*4;
+        }
+      }
+    },
+    void: (ctx, W, H) => {
+      ctx.fillStyle = '#030306';
+      ctx.fillRect(0,0,W,H);
+      // Deep void gradient
+      const vg = ctx.createRadialGradient(W*0.5,H*0.5,0,W*0.5,H*0.5,W*0.6);
+      vg.addColorStop(0,'rgba(15,10,30,0.9)');
+      vg.addColorStop(1,'transparent');
+      ctx.fillStyle=vg;
+      ctx.fillRect(0,0,W,H);
+      for(let i=0;i<40;i++){
+        const x=Math.random()*W, y=Math.random()*H;
+        const g=ctx.createRadialGradient(x,y,0,x,y,2+Math.random()*4);
+        g.addColorStop(0,'rgba(200,169,110,0.5)');
+        g.addColorStop(1,'transparent');
+        ctx.fillStyle=g;
+        ctx.fillRect(x-6,y-6,12,12);
+      }
+    }
+  };
+
+  canvases.forEach(c => {
+    const theme = c.dataset.theme;
+    const ctx = c.getContext('2d');
+    if (themes[theme]) themes[theme](ctx, c.width, c.height);
+  });
+})();
+
+/* ═══════════════════════════════════════════════
+   TAB SWITCHING
+   ═══════════════════════════════════════════════ */
+function switchTab(id, clicked) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (clicked) clicked.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════
+   LIVE CLOCK + DATE + MOON PHASE
+   ═══════════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('live-clock').textContent = `${hh}:${mm}:${ss}`;
+
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const days   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  document.getElementById('live-date').textContent =
+    `${days[now.getDay()]} · ${String(now.getDate()).padStart(2,'0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  // Moon phase calculation (simplified)
+  const known = new Date('2000-01-06T18:14:00Z');
+  const diff = (now - known) / (1000 * 60 * 60 * 24);
+  const phase = ((diff % 29.53059) + 29.53059) % 29.53059;
+  const glyphs   = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+  const labels   = ['NEW MOON','WAXING CRESCENT','FIRST QUARTER','WAXING GIBBOUS','FULL MOON','WANING GIBBOUS','LAST QUARTER','WANING CRESCENT'];
+  const phaseIdx = Math.round((phase / 29.53059) * 8) % 8;
+  document.getElementById('moon-phase-glyph').textContent = glyphs[phaseIdx];
+  document.getElementById('moon-phase-label').textContent = labels[phaseIdx];
+
+  // Header datetime
+  document.getElementById('header-datetime').textContent =
+    `${String(now.getFullYear())}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} — ${hh}:${mm} UTC`;
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
